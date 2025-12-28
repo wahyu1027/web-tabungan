@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>web-keuangan</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar / Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-vault"></i>
+                <h2>RN</h2>
+            </div>
+            <ul class="nav-links">
+                <li class="active"><a href="#"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+                <li><a href="#"><i class="fa-solid fa-bullseye"></i> Tabungan</a></li>
+                <li><a href="#"><i class="fa-solid fa-wallet"></i> Transaksi</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header>
+                <div class="header-title">
+                    <h1>Halo, Rizki! 👋</h1>
+                    <p>Kelola keuanganmu dengan bijak hari ini.</p>
+                </div>
+                <button class="btn-primary" id="addBtn">
+                    <i class="fa-solid fa-plus"></i> Tambah Baru
+                </button>
+            </header>
+
+            <!-- Cards Summary -->
+            <section class="summary-cards">
+                <div class="card total-balance">
+                    <div class="card-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+                    <div>
+                        <h3>Total Saldo</h3>
+                        <h2 id="balanceAmount">Rp 0</h2>
+                    </div>
+                </div>
+                <div class="card income">
+                    <div class="card-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                    <div>
+                        <h3>Pemasukan</h3>
+                        <h2 id="incomeAmount">Rp 0</h2>
+                    </div>
+                </div>
+                <div class="card expense">
+                    <div class="card-icon"><i class="fa-solid fa-arrow-trend-down"></i></div>
+                    <div>
+                        <h3>Pengeluaran</h3>
+                        <h2 id="expenseAmount">Rp 0</h2>
+                    </div>
+                </div>
+            </section>
+
+            <div class="content-grid">
+                <!-- Transactions List -->
+                <section class="transactions-section">
+                    <div class="section-header">
+                        <h2>Riwayat Transaksi</h2>
+                    </div>
+                    <ul class="transaction-list" id="transactionList">
+                        <!-- Items will be injected here by JS -->
+                    </ul>
+                </section>
+
+                <!-- Savings Goals -->
+                <section class="savings-section">
+                    <div class="section-header">
+                        <h2>Target Tabungan</h2>
+                        <button class="btn-text" id="addGoalBtn"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                    <div class="savings-list" id="savingsList">
+                        <!-- Savings items injected here -->
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Form Transaction -->
+    <div class="modal" id="transactionModal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Tambah Transaksi</h2>
+            <form id="transactionForm">
+                <div class="form-group">
+                    <label>Jenis</label>
+                    <div class="type-selector">
+                        <input type="radio" name="type" id="type-inc" value="income" checked>
+                        <label for="type-inc" class="radio-label income">Pemasukan</label>
+
+                        <input type="radio" name="type" id="type-exp" value="expense">
+                        <label for="type-exp" class="radio-label expense">Pengeluaran</label>
+
+                        <input type="radio" name="type" id="type-sav" value="saving">
+                        <label for="type-sav" class="radio-label saving">Tabungan</label>
+                    </div>
+                </div>
+
+                <!-- Dropdown Select Saving Goal (Hidden by default) -->
+                <div class="form-group" id="savingSelectContainer" style="display: none;">
+                    <label>Pilih Target Tabungan</label>
+                    <select id="savingSelect"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: var(--glass-border); border-radius: 8px; color: white;">
+                        <option value="">-- Pilih Target --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Nama Transaksi</label>
+                    <input type="text" id="text" placeholder="Contoh: Gaji, Makan Siang..." required>
+                </div>
+                <div class="form-group">
+                    <label>Jumlah (Rp)</label>
+                    <input type="number" id="amount" placeholder="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Waktu Transaksi</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="date" id="date" required style="flex: 1;">
+                        <input type="time" id="time" required style="flex: 1;">
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">Simpan Transaksi</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Form Savings -->
+    <div class="modal" id="savingModal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeSavingModal">&times;</span>
+            <h2>Target Tabungan Baru</h2>
+            <form id="savingForm">
+                <div class="form-group">
+                    <label>Nama Target</label>
+                    <input type="text" id="savingText" placeholder="Contoh: Beli Laptop..." required>
+                </div>
+                <div class="form-group">
+                    <label>Target Dana (Rp)</label>
+                    <input type="number" id="savingTarget" placeholder="20000000" required>
+                </div>
+                <div class="form-group">
+                    <label>Saldo Awal (Rp)</label>
+                    <input type="number" id="savingCurrent" placeholder="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Warna Label</label>
+                    <div class="color-selector">
+                        <input type="radio" name="color" id="color-blue" value="#38bdf8" checked>
+                        <label for="color-blue" class="color-option" style="background: #38bdf8;"></label>
+
+                        <input type="radio" name="color" id="color-purple" value="#c084fc">
+                        <label for="color-purple" class="color-option" style="background: #c084fc;"></label>
+
+                        <input type="radio" name="color" id="color-green" value="#4ade80">
+                        <label for="color-green" class="color-option" style="background: #4ade80;"></label>
+
+                        <input type="radio" name="color" id="color-red" value="#f87171">
+                        <label for="color-red" class="color-option" style="background: #f87171;"></label>
+
+                        <input type="radio" name="color" id="color-yellow" value="#facc15">
+                        <label for="color-yellow" class="color-option" style="background: #facc15;"></label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">Buat Target</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
